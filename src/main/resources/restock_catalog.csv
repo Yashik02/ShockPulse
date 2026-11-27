@@ -2,3 +2,53 @@ product_id,name,category,flash_price,stock_quantity
 SP-201,Ultrawide OLED Monitor,Monitors,64999.00,2
 SP-202,Studio Condenser Mic,Audio,7999.00,6
 SP-203,Thunderbolt 4 Dock,Accessories,12499.00,4
+SP-300,Wireless Mechanical Keyboard,Peripherals,4999.00,8
+SP-301,4K IPS Gaming Monitor 144Hz,Monitors,32999.00,3
+SP-302,NVMe Gen4 SSD 2TB,Storage,11499.00,10
+SP-303,RTX 4070 Ti Super GPU,Graphics,74999.00,2
+SP-304,Noise Cancelling Headphones,Audio,14999.00,5
+SP-305,Ergonomic Vertical Mouse,Peripherals,2499.00,12
+SP-306,USB-C GaN Charger 140W,Accessories,4299.00,15
+SP-307,Wi-Fi 7 Tri-Band Router,Networking,18999.00,4
+SP-308,Portable Thunderbolt SSD 1TB,Storage,8999.00,7
+SP-309,27-inch QHD Designer Monitor,Monitors,24499.00,4
+SP-310,XLR Audio Interface 2-Channel,Audio,10999.00,5
+SP-311,DDR5 32GB RAM Kit 6000MHz,Components,9499.00,9
+SP-312,850W Gold Modular PSU,Components,8799.00,6
+SP-313,360mm AIO Liquid Cooler,Cooling,10499.00,4
+SP-314,Webcam 4K HDR Autofocus,Peripherals,8499.00,6
+SP-315,Dual Monitor Gas Spring Arm,Accessories,3999.00,11
+SP-316,Stream Deck Macro Controller,Accessories,11999.00,5
+SP-317,10Gbps Managed Ethernet Switch,Networking,7499.00,6
+SP-318,Open-Back Studio Headphones,Audio,13499.00,4
+SP-319,Ryzen 7 7800X3D Processor,Components,34999.00,3
+SP-320,B650 ATX Gaming Motherboard,Components,17499.00,5
+SP-321,Mid-Tower Airflow PC Case,Components,6499.00,7
+SP-322,4TB NAS Hard Drive 7200RPM,Storage,8299.00,8
+SP-323,34-inch Curved VA Monitor,Monitors,28999.00,3
+SP-324,Wireless Lavalier Mic Kit,Audio,9999.00,6
+SP-325,RGB Extended Desk Mat,Accessories,1299.00,20
+SP-326,PCIe 5.0 NVMe SSD 1TB,Storage,12999.00,4
+SP-327,Portable 15.6-inch USB-C Monitor,Monitors,11499.00,7
+SP-328,Compact 65% Aluminum Keyboard,Peripherals,6999.00,6
+SP-329,2.5GbE USB-C Network Adapter,Networking,1899.00,14
+SP-330,Active Studio Reference Monitors,Audio,16499.00,3
+SP-331,HDMI 2.1 Braided Cable 3m,Accessories,999.00,25
+SP-332,UPS 1500VA Pure Sine Wave,Power,13999.00,4
+SP-333,KVM Switch Dual Monitor 4K,Accessories,5999.00,6
+SP-334,Smart LED Light Bar for Monitor,Accessories,2799.00,12
+SP-335,Bluetooth DAC & Headphone Amp,Audio,6499.00,7
+SP-336,1TB microSD Express Card,Storage,7999.00,9
+SP-337,Wi-Fi 6E PCIe Desktop Card,Networking,3499.00,10
+SP-338,USB-C 10-in-1 Multiport Hub,Accessories,3299.00,13
+SP-339,Wireless Charging Desk Pad,Accessories,2999.00,11
+SP-340,RTX 4060 Dual Fan GPU,Graphics,28499.00,5
+SP-341,24-inch 240Hz Esports Monitor,Monitors,19999.00,5
+SP-342,Low-Profile Boom Mic Arm,Audio,4499.00,8
+SP-343,Thermal Paste High Conductivity,Cooling,699.00,30
+SP-344,120mm PWM Silent Case Fan Pack,Cooling,2199.00,12
+SP-345,External NVMe Enclosure USB4,Storage,4999.00,9
+SP-346,Ergonomic Wrist Rest Memory Foam,Accessories,899.00,18
+SP-347,Cat8 Shielded Ethernet Cable 5m,Networking,799.00,22
+SP-348,USB Foot Pedal 3-Switch,Peripherals,1799.00,10
+SP-349,4-Bay Thunderbolt RAID Enclosure,Storage,29999.00,2

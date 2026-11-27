@@ -16,8 +16,7 @@ import com.yashik.shockpulse.util.DBConnectionManager;
 
 public class OrderDAO {
 
-    // Lab 16: Atomic ACID Transaction (Stock Deduction + Wallet Deduction + Order
-    // Record)
+    // Atomically deduct stock and wallet balance, then record the order.
     public Order placeOrderTransaction(String customerId, String productId, int quantity)
             throws SQLException, OutOfStockException {
 

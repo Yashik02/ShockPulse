@@ -15,7 +15,7 @@ public class OrderBuffer {
         this.capacity = capacity;
     }
 
-    // Lab 7: Producer adds order request; waits if buffer is full
+    // Add an order request, waiting while the bounded buffer is full.
     public synchronized boolean produce(OrderRequest request) throws InterruptedException {
         while (queue.size() == capacity && !saleClosed) {
             System.out.printf("  \u001B[33m[BUFFER FULL (%d/%d)] %s waiting to enqueue %s...\u001B[0m%n",
@@ -36,7 +36,7 @@ public class OrderBuffer {
         return true;
     }
 
-    // Lab 7: Consumer removes order request; waits if buffer is empty
+    // Remove an order request, waiting while the buffer is empty.
     public synchronized OrderRequest consume() throws InterruptedException {
         while (queue.isEmpty() && !saleClosed) {
             wait();

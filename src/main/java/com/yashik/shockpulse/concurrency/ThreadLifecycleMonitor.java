@@ -10,8 +10,7 @@ public class ThreadLifecycleMonitor extends Thread {
         super("Daemon-Lifecycle-Monitor");
         this.watchedThreads = watchedThreads;
         this.pollIntervalMs = pollIntervalMs;
-        // Lab 4 requirement: mark as Daemon thread so it terminates automatically when
-        // user threads finish
+        // Let the monitor terminate automatically when user threads finish.
         setDaemon(true);
     }
 

@@ -52,7 +52,7 @@ public class Product implements Comparable<Product> {
 
     @Override
     public String toString() {
-        return String.format("[%s] %-22s | %-12s | Rs. %8.2f | Stock: %d",
+        return String.format("[%s] %-32s | %-12s | Rs. %8.2f | Stock: %d",
                 productId, name, category, flashPrice, stockQuantity);
     }
 }

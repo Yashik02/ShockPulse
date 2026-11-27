@@ -18,7 +18,7 @@ public class DBConnectionManager {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    // Lab 15: Inspect DatabaseMetaData
+    // Print database and JDBC driver details for the active connection.
     public static void printDatabaseMetadata() {
         try (Connection conn = getConnection()) {
             DatabaseMetaData meta = conn.getMetaData();
@@ -31,7 +31,7 @@ public class DBConnectionManager {
         }
     }
 
-    // Lab 16: Detailed SQLException diagnostics (SQLState, ErrorCode, Message)
+    // Print SQLState, vendor error code, and message for database errors.
     public static void printSqlException(SQLException e) {
         System.err.printf("  \u001B[31m[SQL ERROR] State: %s | Error Code: %d | Message: %s\u001B[0m%n",
                 e.getSQLState(), e.getErrorCode(), e.getMessage());

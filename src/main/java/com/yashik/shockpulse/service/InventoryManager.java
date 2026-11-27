@@ -16,16 +16,15 @@ import com.yashik.shockpulse.model.Order.OrderStatus;
 import com.yashik.shockpulse.model.Product;
 
 public class InventoryManager {
-    // 1. ArrayList to store records (Lab 1 requirement)
+    // Preserve insertion order for products and order history.
     private final List<Product> productList = new ArrayList<>();
     private final List<Order> orderHistory = new ArrayList<>();
 
-    // 2. HashSet to maintain unique product names & unique customer claims (Lab 1
-    // requirement)
+    // Track unique product names and customer claims.
     private final Set<String> uniqueProductNames = new HashSet<>();
     private final Set<String> uniqueCustomerClaims = new HashSet<>();
 
-    // 3. HashMap<ID, Product> for O(1) ID-based searching (Lab 1 requirement)
+    // Provide average O(1) product lookup by ID.
     private final Map<String, Product> productMap = new HashMap<>();
 
     private int orderSequence = 1000;
@@ -85,7 +84,7 @@ public class InventoryManager {
         }
     }
 
-    // SORT BY CUSTOM COMPARATORS (Lab 1 & Lectures 23-25 requirement)
+    // Sort inventory and order history with comparators.
     public List<Product> getProductsSortedByStockDesc() {
         List<Product> sorted = new ArrayList<>(productList);
         Comparator<Product> byStockDesc = (p1, p2) -> Integer.compare(p2.getStockQuantity(), p1.getStockQuantity());
@@ -99,7 +98,7 @@ public class InventoryManager {
         return sorted;
     }
 
-    // FLASH SALE CHECKOUT (Single-threaded baseline for Phase 1)
+    // Single-threaded flash-sale checkout.
     public Order placeFlashOrder(String customerId, String productId, int quantity)
             throws ProductNotFoundException, OutOfStockException, DuplicateOrderException {
 

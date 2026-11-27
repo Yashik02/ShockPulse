@@ -14,7 +14,7 @@ import com.yashik.shockpulse.util.DBConnectionManager;
 
 public class ProductDAO {
 
-    // Lab 12 & 13: CREATE using PreparedStatement with ? placeholders
+    // Insert a product using parameterized SQL.
     public int insertProduct(Product product) throws SQLException {
         String sql = "INSERT INTO products (product_id, name, category, flash_price, stock_quantity) VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = DBConnectionManager.getConnection();
@@ -30,8 +30,7 @@ public class ProductDAO {
         }
     }
 
-    // Lab 14: READ ALL & map ResultSet rows into Java Product objects inside an
-    // ArrayList
+    // Read all products and map result rows to Java objects.
     public List<Product> getAllProducts() throws SQLException {
         List<Product> products = new ArrayList<>();
         String sql = "SELECT product_id, name, category, flash_price, stock_quantity FROM products ORDER BY product_id";
@@ -53,7 +52,7 @@ public class ProductDAO {
         return products;
     }
 
-    // Lab 12 & 13: SEARCH BY ID using PreparedStatement
+    // Find a product by ID using parameterized SQL.
     public Product findProductById(String productId) throws SQLException {
         String sql = "SELECT product_id, name, category, flash_price, stock_quantity FROM products WHERE product_id = ?";
         try (Connection conn = DBConnectionManager.getConnection();
@@ -74,7 +73,7 @@ public class ProductDAO {
         return null;
     }
 
-    // Lab 11, 12 & 13: UPDATE stock using PreparedStatement
+    // Update stock using parameterized SQL.
     public int updateStock(String productId, int newStock) throws SQLException {
         String sql = "UPDATE products SET stock_quantity = ? WHERE product_id = ?";
         try (Connection conn = DBConnectionManager.getConnection();
@@ -86,7 +85,7 @@ public class ProductDAO {
         }
     }
 
-    // Lab 11 & 13: DELETE product using PreparedStatement
+    // Delete a product using parameterized SQL.
     public int deleteProduct(String productId) throws SQLException {
         String sql = "DELETE FROM products WHERE product_id = ?";
         try (Connection conn = DBConnectionManager.getConnection();
@@ -97,7 +96,7 @@ public class ProductDAO {
         }
     }
 
-    // Lab 15: Inspect ResultSetMetaData (column count, names, SQL types)
+    // Print result-set column count, names, SQL types, and source tables.
     public void printProductsTableSchema() throws SQLException {
         String sql = "SELECT product_id, name, category, flash_price, stock_quantity FROM products LIMIT 1";
         try (Connection conn = DBConnectionManager.getConnection();

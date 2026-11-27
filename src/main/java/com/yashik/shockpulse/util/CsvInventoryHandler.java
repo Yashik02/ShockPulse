@@ -13,7 +13,7 @@ import com.yashik.shockpulse.model.Product;
 
 public class CsvInventoryHandler {
 
-    // Lab 20: Read & validate Product records from a CSV file into an ArrayList
+    // Read and validate product records from a CSV file.
     public static List<Product> importProductsFromCsv(String filePath) throws IOException {
         List<Product> importedProducts = new ArrayList<>();
 
@@ -50,8 +50,7 @@ public class CsvInventoryHandler {
         return importedProducts;
     }
 
-    // Lab 20: Export Order audit report to CSV using BufferedWriter +
-    // try-with-resources
+    // Export the order audit report using a managed BufferedWriter.
     public static void exportOrdersToCsv(List<Order> orders, String filePath) throws IOException {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(filePath))) {
             writer.write("order_id,customer_id,product_id,quantity,total_amount,status,timestamp");

@@ -18,10 +18,9 @@ import com.yashik.shockpulse.model.Product;
 
 public class AnalyticsService {
 
-    // Lab 17: Functional Interfaces (Predicate, Function, Consumer, Supplier) &
-    // Method References
+    // Functional interfaces and method references for low-stock alerts.
     public void demonstrateFunctionalInterfaces(List<Product> products) {
-        System.out.println("\n  --- Lab 17: Functional Interfaces & Lambda Pipeline ---");
+        System.out.println("\n  --- Functional Interface & Lambda Alerts ---");
 
         // Supplier: Generates a unique audit report reference token
         Supplier<String> auditTokenSupplier = () -> "AUDIT-"
@@ -45,9 +44,9 @@ public class AnalyticsService {
                 .forEach(printer);
     }
 
-    // Lab 18: Intermediate & Terminal Stream Operations + Loop Comparison
+    // Stream operations and a comparison of stream and loop-based aggregation.
     public void runStreamPipelineDemo(List<Product> products, List<Order> orders) {
-        System.out.println("\n  --- Lab 18: Stream Intermediate & Terminal Operations ---");
+        System.out.println("\n  --- Stream Analytics ---");
 
         // Distinct categories sorted alphabetically
         List<String> categories = products.stream()
@@ -84,7 +83,7 @@ public class AnalyticsService {
         System.out.println("  Confirmed Orders Count     : " + confirmedCount);
         System.out.println("  Any Order > Rs. 50,000?    : " + hasHighValueOrder);
 
-        // Lab 18: Total revenue via reduce() vs Conventional Loop
+        // Compare stream-based revenue aggregation with a conventional loop.
         double streamRevenue = orders.stream()
                 .filter(o -> o.getStatus() == OrderStatus.CONFIRMED)
                 .map(Order::getTotalAmount)
@@ -100,10 +99,9 @@ public class AnalyticsService {
                 loopRevenue);
     }
 
-    // Lab 19: Collectors Analytics (groupingBy, partitioningBy, joining,
-    // summarizingDouble)
+    // Aggregate catalog and order data with stream collectors.
     public void generateCollectorsReport(List<Product> products, List<Order> orders) {
-        System.out.println("\n  --- Lab 19: Collectors Post-Sale Analytics Report ---");
+        System.out.println("\n  --- Collectors Post-Sale Analytics Report ---");
 
         // 1. Collectors.toSet() & Collectors.joining()
         Set<String> uniqueBuyers = orders.stream()

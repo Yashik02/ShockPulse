@@ -14,7 +14,7 @@
     </properties>
 
     <dependencies>
-        <!-- PostgreSQL JDBC Driver (Used in Phase 5 / Labs 10-16) -->
+        <!-- PostgreSQL JDBC driver for database connectivity. -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>

@@ -5,9 +5,9 @@ import com.yashik.shockpulse.model.Product;
 public class FlashSaleCheckoutEngine {
 
     public enum SyncMode {
-        UNSAFE, // Lab 5: No synchronization (causes race condition / overselling)
-        SYNC_METHOD, // Lab 5: Entire method synchronized (safe, but slow bottleneck)
-        SYNC_BLOCK // Lab 6: Fine-grained synchronized blocks on independent locks (safe & fast)
+        UNSAFE, // No synchronization; concurrent checkouts can oversell.
+        SYNC_METHOD, // Synchronizes the entire checkout method.
+        SYNC_BLOCK // Uses independent locks for stock and metrics.
     }
 
     private final Product flashProduct;
@@ -15,11 +15,10 @@ public class FlashSaleCheckoutEngine {
     // Independent shared state #1: Inventory & confirmed sales count
     private int unitsSold = 0;
 
-    // Independent shared state #2: Total checkout requests & revenue metrics (Lab 6
-    // second task)
+    // Independent shared state #2: Total checkout requests and revenue metrics.
     private int totalTrafficAttempts = 0;
 
-    // Dedicated intrinsic lock objects for Lab 6 fine-grained synchronization
+    // Dedicated locks allow stock and metrics updates to be synchronized separately.
     private final Object stockLock = new Object();
     private final Object metricsLock = new Object();
 
@@ -28,7 +27,7 @@ public class FlashSaleCheckoutEngine {
     }
 
     // =========================================================================
-    // MODE 1: UNSAFE CHECKOUT (Lab 5 - Demonstrates Race Condition)
+    // MODE 1: UNSAFE CHECKOUT (demonstrates a race condition)
     // =========================================================================
     public boolean checkoutUnsafe(String customerId, int qty) {
         totalTrafficAttempts++; // Unsafe increment (can lose updates)
@@ -51,7 +50,7 @@ public class FlashSaleCheckoutEngine {
     }
 
     // =========================================================================
-    // MODE 2: SYNCHRONIZED METHOD (Lab 5 - Fixes Race Condition, Locks Everything)
+    // MODE 2: SYNCHRONIZED METHOD (prevents races but serializes all work)
     // =========================================================================
     public synchronized boolean checkoutSynchronizedMethod(String customerId, int qty) {
         totalTrafficAttempts++;
@@ -76,7 +75,7 @@ public class FlashSaleCheckoutEngine {
     }
 
     // =========================================================================
-    // MODE 3: SYNCHRONIZED BLOCK & MULTIPLE SHARED TASKS (Lab 6)
+    // MODE 3: SYNCHRONIZED BLOCK (locks only the relevant shared state)
     // =========================================================================
     public boolean checkoutSynchronizedBlock(String customerId, int qty) {
         // Independent Operation 1: Protect only traffic counter using metricsLock

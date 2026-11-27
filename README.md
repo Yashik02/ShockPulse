@@ -1,6 +1,5 @@
 # ⚡ ShockPulse: Multi-Threaded Flash-Sale & Transactional Inventory Engine
 
-> **Course:** Programming in Java (`25CSE0202`) — B.E. CSE (AI & ML), Chitkara University  
 > **Tech Stack:** Java 21 LTS • Apache Maven • PostgreSQL (Supabase JDBC) • Java Concurrency API • Java Stream API • Java File I/O  
 
 ---
@@ -20,7 +19,6 @@
    - [Package 5: `service` (Business Logic & Stream Analytics)](#package-5-service-business-logic--stream-analytics)
    - [Package 6: `concurrency` (Multithreading, Locks & Thread Pools)](#package-6-concurrency-multithreading-locks--thread-pools)
    - [Entry Point: `Main.java` (Interactive CLI)](#entry-point-mainjava-interactive-cli)
-8. [Course Handout (CHO) & Lab Mapping Matrix (Labs 1–20)](#8-course-handout-cho--lab-mapping-matrix-labs-120)
 
 ---
 
@@ -223,14 +221,14 @@ public static final String RESET  = "\u001B[0m";  // Resets terminal color back 
 ### Package 1: `model` (Domain Entities)
 
 #### 📄 `Product.java`
-Represents a flash-sale item. Demonstrates **Encapsulation, Constructor Validation, and Natural Ordering (`CLO01` & `CLO02`)**.
+Represents a flash-sale item with encapsulation, constructor validation, and natural ordering.
 * **Fields:** `private final String productId`, `private String name`, `private String category`, `private double flashPrice`, `private int stockQuantity`. Making `productId` `final` guarantees identity immutability once created.
 * **`Product(...)` (Constructor):** Validates that `productId` is non-null/non-blank and that `flashPrice` and `stockQuantity` are $\ge 0$, throwing `IllegalArgumentException` (an unchecked runtime exception) immediately on bad input. Normalizes `productId` to uppercase.
 * **`compareTo(Product other)`:** Implements `Comparable<Product>` using `Double.compare(this.flashPrice, other.flashPrice)` so any collection of products has a natural ascending price sort order.
 * **`toString()`:** Uses `String.format(...)` for aligned, fixed-width CLI table rows.
 
 #### 📄 `Order.java`
-Represents a purchase attempt (either `CONFIRMED` or `FAILED`). Demonstrates **Enums, Encapsulation, and `java.time` API (`CLO01` & `CLO04`)**.
+Represents a purchase attempt (either `CONFIRMED` or `FAILED`) using enums, encapsulation, and the `java.time` API.
 * **`public enum OrderStatus`:** Type-safe enumeration restricting order states strictly to `PENDING`, `CONFIRMED`, and `FAILED`.
 * **Fields:** `orderId`, `customerId`, `productId`, `quantity`, `totalAmount`, `status`, and `timestamp` (`LocalDateTime`).
 * **`Order(...)` (Constructor):** Validates `quantity > 0` and automatically stamps `this.timestamp = LocalDateTime.now()`.
@@ -240,7 +238,7 @@ Represents a purchase attempt (either `CONFIRMED` or `FAILED`). Demonstrates **E
 
 ### Package 2: `exception` (Custom Checked Exceptions)
 
-All three classes extend `java.lang.Exception` (making them **checked exceptions** that the compiler forces callers to handle via `try-catch` or `throws`, fulfilling **Lectures 10–12 / `CLO01`**):
+All three classes extend `java.lang.Exception`, making them **checked exceptions** that callers must handle via `try-catch` or `throws`:
 1. **`OutOfStockException.java`:** Thrown when requested quantity exceeds available inventory.
 2. **`DuplicateOrderException.java`:** Thrown when a customer attempts to claim the same flash-sale product more than once.
 3. **`ProductNotFoundException.java`:** Thrown when looking up, updating, or deleting a product ID that does not exist in the `HashMap`.
@@ -250,13 +248,13 @@ All three classes extend `java.lang.Exception` (making them **checked exceptions
 ### Package 3: `util` (Database Connection & CSV File I/O)
 
 #### 📄 `DBConnectionManager.java`
-Manages PostgreSQL connectivity and diagnostics (**Labs 10, 15, & 16 / `CLO04`**).
+Manages PostgreSQL connectivity and diagnostics.
 * **`getConnection()`:** Reads `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, and `SUPABASE_DB_PASSWORD` via `System.getenv(...)` (preventing hardcoded credentials in source code) and returns a live `java.sql.Connection` from `DriverManager.getConnection(...)`.
-* **`printDatabaseMetadata()` (Lab 15):** Calls `conn.getMetaData()` to retrieve a `DatabaseMetaData` object and prints the PostgreSQL engine name, server version, JDBC driver name/version, and connected database role.
-* **`printSqlException(SQLException e)` (Lab 16):** Extracts and prints the standard 5-character ANSI SQLState code (`e.getSQLState()`), vendor error code (`e.getErrorCode()`), and error message.
+* **`printDatabaseMetadata()`:** Calls `conn.getMetaData()` to retrieve a `DatabaseMetaData` object and prints the PostgreSQL engine name, server version, JDBC driver name/version, and connected database role.
+* **`printSqlException(SQLException e)`:** Extracts and prints the standard 5-character ANSI SQLState code (`e.getSQLState()`), vendor error code (`e.getErrorCode()`), and error message.
 
 #### 📄 `CsvInventoryHandler.java`
-Integrates flat CSV files with Java Collections using `try-with-resources` (**Lab 20 / `CLO04`**).
+Integrates flat CSV files with Java Collections using `try-with-resources`.
 * **`importProductsFromCsv(String filePath)`:** Opens a `BufferedReader` wrapping a `FileReader` inside `try (...)` so file handles close automatically even if an exception occurs. Skips the header row, splits lines by `,`, validates column count (`parts.length == 5`) and numeric parsing (`Double.parseDouble`, `Integer.parseInt`), and collects valid `Product` instances into an `ArrayList<Product>`.
 * **`exportOrdersToCsv(List<Order> orders, String filePath)`:** Opens a `BufferedWriter` wrapping a `FileWriter` inside `try (...)`, writes a CSV header row, iterates through the `List<Order>`, and writes comma-separated fields using `writer.newLine()`.
 
@@ -265,22 +263,22 @@ Integrates flat CSV files with Java Collections using `try-with-resources` (**La
 ### Package 4: `dao` (JDBC Persistence & Generics)
 
 #### 📄 `GenericRepository.java`
-Demonstrates **Introductory Generics (`Lab 20` / `CLO04`)** using two type parameters: `<T, ID>` (`T` = entity type, `ID` = primary key type).
+Uses two generic type parameters: `<T, ID>` (`T` = entity type, `ID` = primary key type).
 * **`store(ID id, T entity)`:** Stores any entity type in a type-safe `HashMap<ID, T>` without needing casts.
 * **`get(ID id)`:** Returns `Optional<T>` (`Optional.ofNullable(storage.get(id))`), avoiding `NullPointerException` when a key is missing.
 * **`getAll()` & `count()`:** Returns a defensive `ArrayList<>(storage.values())` and current cache size.
 
 #### 📄 `ProductDAO.java`
-Data Access Object encapsulating all SQL operations on the `products` table (**Labs 11–15 / `CLO04`**).
+Data Access Object encapsulating SQL operations on the `products` table.
 * **`insertProduct(Product product)`:** Uses `PreparedStatement` with `?` parameter placeholders (`setString`, `setDouble`, `setInt`) to prevent SQL injection and executes `pstmt.executeUpdate()`.
 * **`upsertProduct(Product product)`:** Executes PostgreSQL's `INSERT INTO products ... ON CONFLICT (product_id) DO UPDATE SET stock_quantity = products.stock_quantity + EXCLUDED.stock_quantity`. Allows CSV restock files to be imported repeatedly without duplicate primary key errors.
-* **`getAllProducts()` (Lab 14):** Executes `SELECT ... FROM products` via `Statement.executeQuery(sql)`, iterates over the `ResultSet` cursor (`while (rs.next())`), maps each database row into a Java `Product` object using typed getters (`rs.getString`, `rs.getDouble`, `rs.getInt`), and returns a `List<Product>`.
+* **`getAllProducts()`:** Executes `SELECT ... FROM products` via `Statement.executeQuery(sql)`, iterates over the `ResultSet` cursor (`while (rs.next())`), maps each database row into a Java `Product` object using typed getters (`rs.getString`, `rs.getDouble`, `rs.getInt`), and returns a `List<Product>`.
 * **`findProductById(String productId)`:** Parameterized `SELECT ... WHERE product_id = ?` lookup returning `Product` or `null`.
 * **`updateStock(...)` & `deleteProduct(...)`:** Parameterized `UPDATE` and `DELETE` queries returning affected row counts.
-* **`printProductsTableSchema()` (Lab 15):** Calls `rs.getMetaData()` to inspect `ResultSetMetaData`, printing total column count, column names, SQL data types, and source table names dynamically.
+* **`printProductsTableSchema()`:** Calls `rs.getMetaData()` to inspect `ResultSetMetaData`, printing total column count, column names, SQL data types, and source table names dynamically.
 
 #### 📄 `OrderDAO.java`
-Implements atomic multi-table order processing (**Lab 16 / `CLO04`**).
+Implements atomic multi-table order processing.
 * **`placeOrderTransaction(String customerId, String productId, int quantity)`:**
   1. Calls `conn.setAutoCommit(false)` to begin a manual ACID transaction boundary.
   2. Executes `SELECT flash_price, stock_quantity FROM products WHERE product_id = ? FOR UPDATE` to acquire a row-level database lock and read current price/stock.
@@ -296,7 +294,7 @@ Implements atomic multi-table order processing (**Lab 16 / `CLO04`**).
 ### Package 5: `service` (Business Logic & Stream Analytics)
 
 #### 📄 `InventoryManager.java`
-In-memory record manager demonstrating the **Java Collections Framework (`Lab 1` / `CLO02`)**.
+In-memory record manager built with the Java Collections Framework.
 * **Data Structures Used:**
   * `List<Product> productList = new ArrayList<>()` & `List<Order> orderHistory = new ArrayList<>()` — preserves insertion order and supports sorting.
   * `Map<String, Product> productMap = new HashMap<>()` — provides $O(1)$ average-time product lookup by ID.
@@ -308,18 +306,18 @@ In-memory record manager demonstrating the **Java Collections Framework (`Lab 1`
   * `placeFlashOrder(...)`: Checks `uniqueCustomerClaims` (`DuplicateOrderException`), checks stock (`OutOfStockException`), deducts stock, records the claim in the `HashSet`, and logs a `CONFIRMED` or `FAILED` `Order` in `orderHistory`.
 
 #### 📄 `ThreadSafeInventoryService.java`
-Thread-safe service wrapper around `InventoryManager` (**Lab 6 / `CLO03`**).
+Thread-safe service wrapper around `InventoryManager`.
 * **`processCheckout(...)`:** Simulates external payment gateway latency (`Thread.sleep(40)`) *outside* any lock so threads execute payment checks in parallel, then wraps `inventoryManager.placeFlashOrder(...)` inside a `synchronized (checkoutLock)` block so stock deduction and `HashSet` updates are strictly mutually exclusive.
 
 #### 📄 `AnalyticsService.java`
-Post-sale reporting engine built with **Lambdas, Functional Interfaces, and Stream API (`Labs 17–19` / `CLO04`)**.
-* **`demonstrateFunctionalInterfaces(List<Product>)` (Lab 17):** Uses all four core `java.util.function` interfaces:
+Post-sale reporting engine built with Lambdas, Functional Interfaces, and the Stream API.
+* **`demonstrateFunctionalInterfaces(List<Product>)`:** Uses all four core `java.util.function` interfaces:
   * `Supplier<String>` to generate unique audit report tokens.
   * `Predicate<Product>` to filter low-stock products (`stock <= 3`).
   * `Function<Product, String>` to map `Product` objects into formatted alert strings.
   * `Consumer<String>` using a method reference (`System.out::println`) to print alerts.
-* **`runStreamPipelineDemo(List<Product>, List<Order>)` (Lab 18):** Chains intermediate operations (`map`, `distinct`, `sorted`, `skip`, `limit`, `filter`) and terminal operations (`toList`, `count`, `anyMatch`, `max`, `min`, `findFirst`, `reduce`), and verifies that `Stream.reduce(0.0, Double::sum)` matches a conventional `for`-each loop down to the decimal.
-* **`generateCollectorsReport(List<Product>, List<Order>)` (Lab 19):** Uses `Collectors.toSet()` (unique buyers), `Collectors.joining(" | ")` (catalog banner), `Collectors.groupingBy(Product::getCategory, Collectors.counting())` (category breakdown), `Collectors.partitioningBy(...)` (splitting confirmed vs. failed orders), and `Collectors.summarizingDouble(Order::getTotalAmount)` (computing count, sum, average, min, and max order revenue in a single pass).
+* **`runStreamPipelineDemo(List<Product>, List<Order>)`:** Chains intermediate operations (`map`, `distinct`, `sorted`, `skip`, `limit`, `filter`) and terminal operations (`toList`, `count`, `anyMatch`, `max`, `min`, `findFirst`, `reduce`), and verifies that `Stream.reduce(0.0, Double::sum)` matches a conventional `for`-each loop down to the decimal.
+* **`generateCollectorsReport(List<Product>, List<Order>)`:** Uses `Collectors.toSet()` (unique buyers), `Collectors.joining(" | ")` (catalog banner), `Collectors.groupingBy(Product::getCategory, Collectors.counting())` (category breakdown), `Collectors.partitioningBy(...)` (splitting confirmed vs. failed orders), and `Collectors.summarizingDouble(Order::getTotalAmount)` (computing count, sum, average, min, and max order revenue in a single pass).
 
 ---
 
@@ -329,17 +327,17 @@ Post-sale reporting engine built with **Lambdas, Functional Interfaces, and Stre
 A Java 21 `record` (`public record OrderRequest(String customerId, String productId, int quantity)`) providing a concise, immutable data carrier between producer and consumer threads.
 
 #### 📄 `OrderBuffer.java`
-Bounded Producer-Consumer buffer using intrinsic monitor locks (**Lab 7 / `CLO03`**).
+Bounded Producer-Consumer buffer using intrinsic monitor locks.
 * **`produce(OrderRequest request)` (synchronized):** Uses a guarded `while (queue.size() == capacity && !saleClosed)` loop calling `wait()`. When the buffer has room, enqueues the request (`queue.offer(request)`) and calls `notifyAll()` to wake sleeping worker threads.
 * **`consume()` (synchronized):** Uses `while (queue.isEmpty() && !saleClosed)` calling `wait()`. Once an item arrives, polls it (`queue.poll()`), calls `notifyAll()` to wake blocked producers, and returns it. When `saleClosed` is `true` and the queue is empty, returns `null` as a poison-pill signal so workers exit cleanly.
 * **`closeSale()` (synchronized):** Sets `saleClosed = true` and calls `notifyAll()` so no thread ever hangs indefinitely in `WAITING`.
 
 #### 📄 `CheckoutWorkerCallable.java`
-Worker task implementing `Callable<Integer>` (**Labs 8 & 9 / `CLO03`**).
+Worker task implementing `Callable<Integer>`.
 * **`call()`:** Continuously pulls `OrderRequest` items from `OrderBuffer.consume()` until receiving `null`. Submits each request to `ThreadSafeInventoryService.processCheckout(...)`, catches `OutOfStockException` / `DuplicateOrderException` cleanly without crashing the worker thread, increments a local `confirmedByThisWorker` counter, and returns the integer total to `Future.get()`.
 
 #### 📄 `CustomerRushTask.java`, `FlashSaleAuditThread.java`, `ThreadLifecycleMonitor.java`, & `FlashSaleCheckoutEngine.java`
-Supporting concurrency classes built during Phases 2 & 3 (**Labs 2–6 / `CLO03`**):
+Supporting concurrency classes for thread lifecycle monitoring and checkout synchronization:
 * **`CustomerRushTask` (`implements Runnable`):** Demonstrates `Thread.sleep()` and catching `InterruptedException` when `thread.interrupt()` cancels a slow buyer.
 * **`FlashSaleAuditThread` (`extends Thread`):** Demonstrates thread creation via inheritance and periodic state snapshots.
 * **`ThreadLifecycleMonitor` (`setDaemon(true)`):** Background daemon thread polling `thread.getState()` (`NEW`, `RUNNABLE`, `TIMED_WAITING`, `TERMINATED`) that terminates automatically when user threads finish.
@@ -349,28 +347,3 @@ Supporting concurrency classes built during Phases 2 & 3 (**Labs 2–6 / `CLO03`
 
 ### Entry Point: `Main.java` (Interactive CLI)
 Coordinates both tiers through clean helper methods (`viewSupabaseInventory`, `addProductToSupabase`, `importCsvToSupabase`, `executeSingleAcidCheckout`, `runSupabaseStreamAnalytics`, `exportSupabaseOrdersCsv`, and `runIsolatedFlashSaleDemo`).
-
----
-
-## 8. Course Handout (CHO) & Lab Mapping Matrix (Labs 1–20)
-
-| Lab / Syllabus Unit | Course Concept | Where It Is Implemented in ShockPulse |
-| :--- | :--- | :--- |
-| **Unit 1 (Lect 1–15)** | OOP, Encapsulation, Enums, String formatting, Custom Exceptions | `Product.java`, `Order.java`, `OutOfStockException`, `DuplicateOrderException`, `ProductNotFoundException` |
-| **Lab 1 (`CLO02`)** | `ArrayList`, `HashSet`, `HashMap`, CRUD, Sorting via `Comparator` | `InventoryManager.java` (`productList`, `uniqueCustomerClaims`, `productMap`, `getOrdersSortedByAmountDesc`) |
-| **Lab 2 (`CLO03`)** | Creating threads via `extends Thread` and `implements Runnable` | `FlashSaleAuditThread.java` (`extends Thread`) & `CustomerRushTask.java` (`implements Runnable`) |
-| **Lab 3 (`CLO03`)** | Thread control using `sleep()`, `join()`, and `interrupt()` | `CustomerRushTask.java` (`sleep` + `InterruptedException`) & `Main.java` (`join` + `interrupt`) |
-| **Lab 4 (`CLO03`)** | Thread lifecycle (`getState()`), `setDaemon(true)`, Priorities | `ThreadLifecycleMonitor.java` (`setDaemon(true)` polling `NEW`, `RUNNABLE`, `TIMED_WAITING`, `TERMINATED`) |
-| **Lab 5 (`CLO03`)** | Race condition demonstration vs. `synchronized` method | `FlashSaleCheckoutEngine.java` (`checkoutUnsafe()` vs. `checkoutSynchronizedMethod()`) |
-| **Lab 6 (`CLO03`)** | Fine-grained `synchronized` block & independent locks | `FlashSaleCheckoutEngine.java` (`stockLock`, `metricsLock`) & `ThreadSafeInventoryService.java` (`checkoutLock`) |
-| **Lab 7 (`CLO03`)** | Bounded Producer-Consumer buffer with `wait()` & `notifyAll()` | `OrderBuffer.java` (`produce()`, `consume()`, `closeSale()`) |
-| **Lab 8 (`CLO03`)** | `ExecutorService`, `Executors.newFixedThreadPool()`, `shutdown()`, `awaitTermination()` | `Main.java` (`runIsolatedFlashSaleDemo()` managing `producers` and `workers` thread pools) |
-| **Lab 9 (`CLO03`)** | `Callable<Integer>`, `Future.get()`, `ScheduledExecutorService` | `CheckoutWorkerCallable.java` & `Main.java` (`saleScheduler.schedule(...)` + `Future.get()`) |
-| **Labs 10–13 (`CLO04`)** | JDBC `DriverManager`, `Statement`, `PreparedStatement`, Menu-Driven CRUD | `DBConnectionManager.java`, `ProductDAO.java`, and `Main.java` CLI Menu |
-| **Lab 14 (`CLO04`)** | `ResultSet` processing & mapping rows into Java objects (`ArrayList`) | `ProductDAO.getAllProducts()` & `OrderDAO.getAllOrders()` |
-| **Lab 15 (`CLO04`)** | `DatabaseMetaData` & `ResultSetMetaData` inspection | `DBConnectionManager.printDatabaseMetadata()` & `ProductDAO.printProductsTableSchema()` |
-| **Lab 16 (`CLO04`)** | ACID Transactions (`setAutoCommit(false)`, `commit()`, `rollback()`, `SQLException`) | `OrderDAO.placeOrderTransaction()` & `DBConnectionManager.printSqlException()` |
-| **Lab 17 (`CLO04`)** | Lambdas, `Predicate`, `Function`, `Consumer`, `Supplier`, Method References | `AnalyticsService.demonstrateFunctionalInterfaces()` |
-| **Lab 18 (`CLO04`)** | Stream intermediate & terminal ops (`filter`, `map`, `sorted`, `distinct`, `limit`, `skip`, `reduce`) | `AnalyticsService.runStreamPipelineDemo()` (including `reduce()` vs. `for`-loop comparison) |
-| **Lab 19 (`CLO04`)** | `Collectors` (`toSet`, `joining`, `groupingBy`, `partitioningBy`, `counting`, `summarizingDouble`) | `AnalyticsService.generateCollectorsReport()` |
-| **Lab 20 (`CLO04`)** | Generics (`Repository<T, ID>`) & CSV File I/O (`BufferedReader`/`BufferedWriter` + `try-with-resources`) | `GenericRepository.java` & `CsvInventoryHandler.java` |

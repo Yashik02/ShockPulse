@@ -70,14 +70,14 @@ public class Main {
         System.out.println(CYAN + "   SHOCKPULSE v1.0 - ACID INVENTORY & CONCURRENCY ENGINE            " + RESET);
         System.out.println(CYAN + "====================================================================" + RESET);
         System.out.println("  --- SUPABASE PERSISTENCE & ANALYTICS (PRODUCTION TIER) ---");
-        System.out.println("  1. [JDBC] View Live Supabase Inventory & DB Metadata (Labs 10-15)");
-        System.out.println("  2. [JDBC] Add Single Product to Supabase (Labs 12-13)");
-        System.out.println("  3. [FILE -> DB] Bulk Import/Restock CSV into Supabase (Lab 20)");
-        System.out.println("  4. [ACID TX] Place Atomic Order in Supabase (Lab 16)");
-        System.out.println("  5. [STREAMS] Run Live Supabase Stream & Lambda Analytics (Labs 17-19)");
-        System.out.println("  6. [DB -> FILE] Export Supabase Order Ledger to CSV (Lab 20)");
+        System.out.println("  1. [JDBC] View Live Supabase Inventory & DB Metadata");
+        System.out.println("  2. [JDBC] Add Single Product to Supabase");
+        System.out.println("  3. [FILE -> DB] Bulk Import/Restock CSV into Supabase");
+        System.out.println("  4. [ACID TX] Place Atomic Order in Supabase");
+        System.out.println("  5. [STREAMS] Run Live Supabase Stream & Lambda Analytics");
+        System.out.println("  6. [DB -> FILE] Export Supabase Order Ledger to CSV");
         System.out.println("  --- ISOLATED IN-MEMORY STRESS SANDBOX (AUTO-RESETTING) ---");
-        System.out.println("  7. [CONCURRENCY] Run Multi-Threaded Flash-Sale Rush Demo (Labs 1-9)");
+        System.out.println("  7. [CONCURRENCY] Run Multi-Threaded Flash-Sale Rush Demo");
         System.out.println("  8. Exit");
     }
 

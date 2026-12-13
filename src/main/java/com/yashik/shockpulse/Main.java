@@ -1,6 +1,7 @@
 package com.yashik.shockpulse;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,10 +16,12 @@ import java.util.concurrent.TimeUnit;
 import com.yashik.shockpulse.concurrency.CheckoutWorkerCallable;
 import com.yashik.shockpulse.concurrency.OrderBuffer;
 import com.yashik.shockpulse.concurrency.OrderRequest;
+import com.yashik.shockpulse.dao.CustomerDAO;
 import com.yashik.shockpulse.dao.GenericRepository;
 import com.yashik.shockpulse.dao.OrderDAO;
 import com.yashik.shockpulse.dao.ProductDAO;
 import com.yashik.shockpulse.exception.OutOfStockException;
+import com.yashik.shockpulse.model.Customer;
 import com.yashik.shockpulse.model.Order;
 import com.yashik.shockpulse.model.Product;
 import com.yashik.shockpulse.service.AnalyticsService;
@@ -37,6 +40,7 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         ProductDAO productDAO = new ProductDAO();
+        CustomerDAO customerDAO = new CustomerDAO();
         OrderDAO orderDAO = new OrderDAO();
         AnalyticsService analyticsService = new AnalyticsService();
         GenericRepository<Product, String> productCache = new GenericRepository<>();
@@ -44,7 +48,7 @@ public class Main {
         boolean running = true;
         while (running) {
             printMenu();
-            System.out.print(YELLOW + "Select option [1-8]: " + RESET);
+            System.out.print(YELLOW + "Select option [1-9]: " + RESET);
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
@@ -55,11 +59,12 @@ public class Main {
                 case "5" -> runSupabaseStreamAnalytics(productDAO, orderDAO, analyticsService);
                 case "6" -> exportSupabaseOrdersCsv(orderDAO);
                 case "7" -> runIsolatedFlashSaleDemo();
-                case "8" -> {
+                case "8" -> addCustomerToSupabase(scanner, customerDAO);
+                case "9" -> {
                     running = false;
                     System.out.println(CYAN + "Shutting down ShockPulse Engine. Goodbye!" + RESET);
                 }
-                default -> System.out.println(RED + "Invalid choice. Enter 1-8." + RESET);
+                default -> System.out.println(RED + "Invalid choice. Enter 1-9." + RESET);
             }
         }
         scanner.close();
@@ -78,7 +83,9 @@ public class Main {
         System.out.println("  6. [DB -> FILE] Export Supabase Order Ledger to CSV");
         System.out.println("  --- ISOLATED IN-MEMORY STRESS SANDBOX (AUTO-RESETTING) ---");
         System.out.println("  7. [CONCURRENCY] Run Multi-Threaded Flash-Sale Rush Demo");
-        System.out.println("  8. Exit");
+        System.out.println("  --- CUSTOMER MANAGEMENT ---");
+        System.out.println("  8. [JDBC] Add Customer with Wallet to Supabase");
+        System.out.println("  9. Exit");
     }
 
     private static void viewSupabaseInventory(ProductDAO productDAO, GenericRepository<Product, String> cache) {
@@ -115,6 +122,27 @@ public class Main {
             int rows = productDAO.insertProduct(product);
             cache.store(product.getProductId(), product);
             System.out.println(GREEN + "  Inserted into Supabase (" + rows + " row affected)!" + RESET);
+        } catch (SQLException e) {
+            DBConnectionManager.printSqlException(e);
+        } catch (IllegalArgumentException e) {
+            System.out.println(RED + "  Validation Error: " + e.getMessage() + RESET);
+        }
+    }
+
+    private static void addCustomerToSupabase(Scanner scanner, CustomerDAO customerDAO) {
+        try {
+            System.out.print("  Customer ID (e.g., CUST-04): ");
+            String id = scanner.nextLine();
+            System.out.print("  Name: ");
+            String name = scanner.nextLine();
+            System.out.print("  Initial Wallet Balance (Rs.): ");
+            BigDecimal walletBalance = new BigDecimal(scanner.nextLine().trim());
+
+            Customer customer = new Customer(id, name, walletBalance);
+            int rows = customerDAO.insertCustomer(customer);
+            System.out.println(GREEN + "  Added customer " + customer.getCustomerId()
+                    + " with wallet balance Rs. " + customer.getWalletBalance() + " (" + rows
+                    + " row affected)!" + RESET);
         } catch (SQLException e) {
             DBConnectionManager.printSqlException(e);
         } catch (IllegalArgumentException e) {

@@ -9,7 +9,7 @@
 2. [System Architecture & Dual-Tier Design](#2-system-architecture--dual-tier-design)
 3. [Project Directory Structure](#3-project-directory-structure)
 4. [Setup & Installation Guide](#4-setup--installation-guide)
-5. [End-to-End Execution Flow (Options 1 to 8)](#5-end-to-end-execution-flow-options-1-to-8)
+5. [End-to-End Execution Flow (Options 1 to 9)](#5-end-to-end-execution-flow-options-1-to-9)
 6. [How the Colored Terminal Works (ANSI Escape Codes)](#6-how-the-colored-terminal-works-ansi-escape-codes)
 7. [Deep-Dive: File-by-File & Method-by-Method Breakdown](#7-deep-dive-file-by-file--method-by-method-breakdown)
    - [Package 1: `model` (Domain Entities)](#package-1-model-domain-entities)
@@ -69,7 +69,7 @@ ShockPulse separates its operations into two clean tiers inside a single menu-dr
 ```
 
 ### Why Separate Tier 1 and Tier 2?
-* **Options 1–6** operate directly on your live **Supabase PostgreSQL** database, proving real-world persistence, SQL injection safety, ACID transactions, CSV bulk ingestion, and Stream API analytics.
+* **Options 1–6 and 8** operate directly on your live **Supabase PostgreSQL** database, supporting inventory, customer wallets, orders, CSV bulk ingestion, and Stream API analytics.
 * **Option 7** spins up a **fresh, self-resetting in-memory sandbox** (`InventoryManager`) every time it runs. Because flash-sale traffic simulations require controlled thread delays (`Thread.sleep`) and repeatable stock depletion tests during live demos, keeping Option 7 isolated ensures you can run the 12-buyer stress test repeatedly without corrupting your cloud database or hitting duplicate-order errors on re-runs.
 
 ---
@@ -88,6 +88,7 @@ shockpulse/
     └── java/com/yashik/shockpulse/
         ├── Main.java                            # Interactive Menu-Driven CLI & orchestrator
         ├── model/
+        │   ├── Customer.java                    # Customer identity and validated wallet balance
         │   ├── Product.java                     # Product entity implementing Comparable<Product>
         │   └── Order.java                       # Order entity with OrderStatus enum & LocalDateTime
         ├── exception/
@@ -98,6 +99,7 @@ shockpulse/
         │   ├── DBConnectionManager.java         # JDBC DriverManager, DatabaseMetaData & SQLException logger
         │   └── CsvInventoryHandler.java         # BufferedReader / BufferedWriter CSV import & export
         ├── dao/
+        │   ├── CustomerDAO.java                 # Parameterized customer and wallet creation
         │   ├── GenericRepository.java           # Generic type-safe cache Repository<T, ID>
         │   ├── ProductDAO.java                  # JDBC CRUD, Upsert & ResultSetMetaData inspection
         │   └── OrderDAO.java                    # Multi-step ACID transaction (commit / rollback)
@@ -182,7 +184,7 @@ Run `Main.java` via VS Code (with `.vscode/launch.json` pointing `"envFile": "${
 
 ---
 
-## 5. End-to-End Execution Flow (Options 1 to 8)
+## 5. End-to-End Execution Flow (Options 1 to 9)
 
 When you launch `Main.java`, an infinite `while (running)` loop renders an interactive menu:
 
@@ -193,7 +195,8 @@ When you launch `Main.java`, an infinite `while (running)` loop renders an inter
 * **Option `5` — Run Live Supabase Stream & Lambda Analytics:** Pulls live `products` and `orders` from Supabase and feeds them through `AnalyticsService` to generate functional-interface low-stock alerts, revenue reductions (`reduce()` vs `for`-loop), category groupings (`groupingBy`), order status partitions (`partitioningBy`), and statistical summaries (`summarizingDouble`).
 * **Option `6` — Export Supabase Order Ledger to CSV:** Queries all live orders from Supabase and writes them to `supabase_sales_audit.csv` using `BufferedWriter` inside a `try-with-resources` block.
 * **Option `7` — Run Multi-Threaded Flash-Sale Rush Demo:** Spins up a brand-new, isolated `InventoryManager` with 6 total items (`4` keyboards + `2` GPUs). Launches a 3-thread producer pool pushing **12 concurrent buyer requests** into a bounded `OrderBuffer` of capacity `4`, while a 3-thread `Callable<Integer>` consumer pool processes checkouts concurrently behind a `synchronized` lock. A `ScheduledExecutorService` closes the sale after `1.2 seconds`, and `Future.get()` aggregates exact confirmed order counts—proving **zero overselling**.
-* **Option `8` — Exit:** Cleanly closes the `Scanner` and terminates the JVM.
+* **Option `8` — Add Customer with Wallet to Supabase:** Prompts for a customer ID, name, and starting wallet balance, validates the values, and inserts the customer using a parameterized `INSERT` through `CustomerDAO`. The ID is normalized to uppercase, and the wallet amount must be non-negative with at most two decimal places.
+* **Option `9` — Exit:** Cleanly closes the `Scanner` and terminates the JVM.
 
 ---
 
@@ -219,6 +222,11 @@ public static final String RESET  = "\u001B[0m";  // Resets terminal color back 
 ## 7. Deep-Dive: File-by-File & Method-by-Method Breakdown
 
 ### Package 1: `model` (Domain Entities)
+
+#### 📄 `Customer.java`
+Represents a Supabase customer and the wallet balance used when placing orders.
+* **Fields:** `customerId`, `name`, and `walletBalance` (`BigDecimal`).
+* **`Customer(...)` (Constructor):** Normalizes the customer ID to uppercase and validates required values, the database field limits, and a non-negative wallet amount with at most two decimal places.
 
 #### 📄 `Product.java`
 Represents a flash-sale item with encapsulation, constructor validation, and natural ordering.
@@ -261,6 +269,9 @@ Integrates flat CSV files with Java Collections using `try-with-resources`.
 ---
 
 ### Package 4: `dao` (JDBC Persistence & Generics)
+
+#### 📄 `CustomerDAO.java`
+Adds customers to the `customers` table with a parameterized `INSERT`, including the initial wallet balance.
 
 #### 📄 `GenericRepository.java`
 Uses two generic type parameters: `<T, ID>` (`T` = entity type, `ID` = primary key type).

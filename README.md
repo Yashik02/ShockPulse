@@ -355,6 +355,6 @@ Supporting concurrency classes for thread lifecycle monitoring and checkout sync
 * **`FlashSaleCheckoutEngine`:** Compares `UNSAFE` (race condition / negative stock), `SYNC_METHOD` (method-level lock bottleneck), and `SYNC_BLOCK` (fine-grained `stockLock` + `metricsLock`).
 
 ---
-
+ 
 ### Entry Point: `Main.java` (Interactive CLI)
 Coordinates both tiers through clean helper methods (`viewSupabaseInventory`, `addProductToSupabase`, `importCsvToSupabase`, `executeSingleAcidCheckout`, `runSupabaseStreamAnalytics`, `exportSupabaseOrdersCsv`, and `runIsolatedFlashSaleDemo`).
